@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DharaniLens | Land Record Intelligence</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6f4;
+            color: #1c3028;
+        }
+
+        header {
+            background: #123d2c;
+            color: white;
+            padding: 22px 8%;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 50px auto;
+            padding: 25px;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px #0000000c;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+        }
+
+        button {
+            background: #176b49;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #104c34;
+        }
+
+        #result {
+            margin-top: 20px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌍 DharaniLens</h2>
+    <p>Intelligent Land Record Analysis</p>
+</header>
+
+<main class="container">
+
+    <section class="panel">
+        <h1>Document Analysis</h1>
+
+        <p>
+            Upload a land document to begin the analysis process.
+        </p>
+
+        <input type="file" id="document" accept=".pdf,.png,.jpg,.jpeg">
+
+        <button onclick="uploadDocument()">
+            Upload Document
+        </button>
+
+        <div id="result"></div>
+    </section>
+
+</main>
+
+<script>
+    async function uploadDocument() {
+
+        const fileInput = document.getElementById("document");
+        const result = document.getElementById("result");
+
+        if (!fileInput.files.length) {
+            result.textContent = "Please select a document first.";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+
+        result.textContent = "Uploading and processing...";
+
+        try {
+            const response = await fetch(
+                "http://127.0.0.1:8000/api/documents/upload",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Upload failed.");
+            }
+
+            result.textContent =
+                "Upload successful!\n\n" +
+                "File: " + data.filename + "\n\n" +
+                "Extracted text:\n" + data.extracted_text;
+
+        } catch (error) {
+            result.textContent = "Error: " + error.message;
+        }
+    }
+</script>
+
+</body>
+</html>

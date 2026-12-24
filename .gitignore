@@ -1,3 +1,4 @@
+
 __pycache__/
 *.pyc
 .env
@@ -7,3 +8,12 @@ node_modules/
 dist/
 build/
 .DS_Store
+
+backend/app/storage/*
+!backend/app/storage/.gitkeep
+
+data/raw/*
+!data/raw/.gitkeep
+
+data/processed/*
+!data/processed/.gitkeep

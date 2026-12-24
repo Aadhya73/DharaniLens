@@ -1,15 +1,27 @@
-# DharaniLens - Project Overview
 
-## Objective
-Build an intelligent platform for land record
-analysis and verification.
+# Project Overview
 
-## Planned Features
-- Document upload
-- OCR-based text extraction
-- Land record comparison
-- Discrepancy detection
-- Verification reports
+## Project Name
+DharaniLens
 
-## Current Progress
-Day 1 - Initial project structure created.
+## Problem Statement
+Land-related documents can contain inconsistent information
+across different records.
+
+## Proposed Solution
+Build a platform that extracts and compares information
+from multiple land documents.
+
+## Initial Document Types
+1. Registry
+2. Mutation Record
+3. Khasra / Khatauni
+
+## Development Phases
+
+- Phase 1: Project setup
+- Phase 2: Document upload
+- Phase 3: OCR integration
+- Phase 4: Information extraction
+- Phase 5: Document comparison
+- Phase 6: Dashboard and reports
