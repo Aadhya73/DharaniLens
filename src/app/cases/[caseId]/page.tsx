@@ -12,6 +12,9 @@ import {
 import { db } from "@/prisma/db";
 import DocumentUpload from "./document-upload";
 
+// Allow this database-dependent route to use blocking rendering.
+export const instant = false;
+
 type CasePageProps = {
   params: Promise<{
     caseId: string;
@@ -45,7 +48,6 @@ async function CaseDetails({ params }: CasePageProps) {
     <main className="min-h-screen bg-[#f7f8fc] px-5 py-8 md:px-10">
       <div className="mx-auto max-w-7xl">
 
-        {/* Back navigation */}
         <Link
           href="/"
           className="mb-7 inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-violet-700"
@@ -54,7 +56,6 @@ async function CaseDetails({ params }: CasePageProps) {
           Back to dashboard
         </Link>
 
-        {/* Case heading */}
         <section className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-start">
           <div>
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-violet-700">
@@ -83,9 +84,7 @@ async function CaseDetails({ params }: CasePageProps) {
           </div>
         </section>
 
-        {/* Overview cards */}
         <section className="mb-8 grid gap-4 md:grid-cols-3">
-
           <OverviewCard
             icon={<MapPin size={20} />}
             label="Land Location"
@@ -106,13 +105,10 @@ async function CaseDetails({ params }: CasePageProps) {
             value="Not started"
             detail="Awaiting document processing"
           />
-
         </section>
 
-        {/* Main content */}
         <section className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
 
-          {/* Documents section */}
           <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
 
             <div className="mb-6 flex items-center justify-between">
@@ -129,18 +125,14 @@ async function CaseDetails({ params }: CasePageProps) {
               <FileText className="text-violet-600" size={23} />
             </div>
 
-            {/* Interactive upload component */}
             <DocumentUpload caseId={id} />
 
-            {/* Uploaded documents */}
             <div className="mt-8">
-
               <h3 className="mb-4 text-sm font-semibold text-gray-700">
                 Uploaded documents ({caseDocuments.length})
               </h3>
 
               {caseDocuments.length === 0 ? (
-
                 <div className="rounded-xl border border-dashed border-gray-300 px-5 py-10 text-center">
                   <FileText
                     size={32}
@@ -155,18 +147,14 @@ async function CaseDetails({ params }: CasePageProps) {
                     Uploaded Khatauni, Khasra and registry files will appear here.
                   </p>
                 </div>
-
               ) : (
-
                 <div className="space-y-3">
                   {caseDocuments.map((document) => (
-
                     <div
                       key={document.id}
                       className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 p-4"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-
                         <div className="rounded-lg bg-violet-50 p-3 text-violet-600">
                           <FileText size={20} />
                         </div>
@@ -180,28 +168,21 @@ async function CaseDetails({ params }: CasePageProps) {
                             {document.documentType} · {document.ocrStatus}
                           </p>
                         </div>
-
                       </div>
 
                       <span className="shrink-0 rounded-md bg-gray-100 px-2 py-1 text-xs text-gray-600">
                         #{document.id}
                       </span>
-
                     </div>
-
                   ))}
                 </div>
-
               )}
-
             </div>
           </div>
 
-          {/* Case information sidebar */}
           <aside className="space-y-6">
 
             <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-
               <div className="mb-5 flex items-center gap-3">
                 <UserRound className="text-violet-600" size={21} />
 
@@ -234,12 +215,9 @@ async function CaseDetails({ params }: CasePageProps) {
                 label="Status"
                 value={status}
               />
-
             </div>
 
-            {/* Verification information */}
             <div className="rounded-2xl border border-violet-100 bg-violet-50 p-6">
-
               <div className="mb-3 flex items-center gap-2 text-violet-700">
                 <ShieldCheck size={21} />
 
@@ -253,7 +231,6 @@ async function CaseDetails({ params }: CasePageProps) {
                 checked against available parcel records. Final decisions
                 require human review.
               </p>
-
             </div>
 
           </aside>
@@ -263,7 +240,6 @@ async function CaseDetails({ params }: CasePageProps) {
   );
 }
 
-/* Overview card component */
 function OverviewCard({
   icon,
   label,
@@ -277,7 +253,6 @@ function OverviewCard({
 }) {
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-
       <div className="mb-4 flex items-center gap-3 text-violet-600">
         {icon}
 
@@ -293,12 +268,10 @@ function OverviewCard({
       <p className="mt-1 text-sm text-gray-500">
         {detail}
       </p>
-
     </div>
   );
 }
 
-/* Information row component */
 function InfoRow({
   label,
   value,
@@ -308,7 +281,6 @@ function InfoRow({
 }) {
   return (
     <div className="flex justify-between gap-4 border-b border-gray-100 py-3 last:border-0">
-
       <span className="text-sm text-gray-500">
         {label}
       </span>
@@ -316,12 +288,10 @@ function InfoRow({
       <span className="text-right text-sm font-medium text-gray-800">
         {value}
       </span>
-
     </div>
   );
 }
 
-/* Main page */
 export default async function CaseDetailsPage({
   params,
 }: CasePageProps) {

@@ -1,0 +1,295 @@
+
+
+/* ==========================================================
+   DHARANILENS — TIME-AWARE LIVING HERO
+   Solar position is calculated in the browser from local time
+   and visitor coordinates. Default location: Lucknow, India.
+========================================================== */
+
+.v2-hero {
+  isolation: isolate;
+  --scene-sky: #e6a66b;
+  --scene-glow: rgba(255, 183, 99, .42);
+  --scene-tint: rgba(20, 55, 40, .06);
+  transition: background-color 2s ease;
+}
+
+.v2-hero-backdrop {
+  z-index: -4;
+  will-change: transform, filter;
+  transition: filter 8s ease;
+}
+
+.v2-sky-atmosphere {
+  position: absolute;
+  z-index: -3;
+  inset: 0;
+  pointer-events: none;
+  opacity: .82;
+  background:
+    radial-gradient(ellipse at 78% 30%, var(--scene-glow), transparent 35%),
+    linear-gradient(180deg, var(--scene-tint), transparent 72%);
+  transition: background 8s ease, opacity 8s ease;
+}
+
+.v2-sun,
+.v2-moon {
+  position: absolute;
+  z-index: -2;
+  width: clamp(42px, 5.5vw, 76px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition:
+    left 25s linear,
+    top 25s ease-in-out,
+    opacity 4s ease,
+    box-shadow 6s ease,
+    background 6s ease;
+}
+
+.v2-sun {
+  background: radial-gradient(circle at 38% 35%, #fff7d7 0%, #ffe5a0 38%, #ffb64f 100%);
+  box-shadow:
+    0 0 24px 8px rgba(255, 210, 125, .52),
+    0 0 90px 35px rgba(255, 175, 75, .27),
+    0 0 180px 70px rgba(255, 167, 72, .12);
+}
+
+.v2-moon {
+  width: clamp(34px, 4.2vw, 58px);
+  background: radial-gradient(circle at 35% 35%, #fffef0, #dce8e4 72%, #b9cbc8);
+  box-shadow:
+    0 0 22px 5px rgba(225, 242, 239, .24),
+    0 0 75px 24px rgba(189, 222, 221, .12);
+}
+
+.v2-stars {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, #fff 55%, transparent 70%),
+    radial-gradient(1.5px 1.5px at 24% 31%, #fff 55%, transparent 70%),
+    radial-gradient(2px 2px at 43% 12%, #fff 55%, transparent 70%),
+    radial-gradient(1.5px 1.5px at 58% 24%, #fff 55%, transparent 70%),
+    radial-gradient(2px 2px at 74% 13%, #fff 55%, transparent 70%),
+    radial-gradient(1.5px 1.5px at 89% 29%, #fff 55%, transparent 70%),
+    radial-gradient(1.5px 1.5px at 93% 10%, #fff 55%, transparent 70%),
+    radial-gradient(2px 2px at 35% 39%, #fff 55%, transparent 70%);
+  background-size: 100% 100%;
+  animation: v2-star-twinkle 4s ease-in-out infinite alternate;
+  transition: opacity 6s ease;
+}
+
+.v2-cloud {
+  position: absolute;
+  z-index: -1;
+  width: 230px;
+  height: 54px;
+  border-radius: 100px;
+  pointer-events: none;
+  opacity: .18;
+  filter: blur(13px);
+  background: rgba(255, 255, 255, .72);
+  animation: v2-cloud-drift 68s linear infinite;
+  transition: opacity 5s ease, background 5s ease;
+}
+
+.v2-cloud::before,
+.v2-cloud::after {
+  content: "";
+  position: absolute;
+  bottom: 12px;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.v2-cloud::before {
+  left: 36px;
+  width: 90px;
+  height: 75px;
+}
+
+.v2-cloud::after {
+  left: 105px;
+  width: 72px;
+  height: 62px;
+}
+
+.v2-cloud-one {
+  top: 23%;
+  left: -260px;
+}
+
+.v2-cloud-two {
+  top: 38%;
+  left: -390px;
+  transform: scale(.72);
+  animation-duration: 92s;
+  animation-delay: -30s;
+}
+
+.v2-birds {
+  position: absolute;
+  z-index: 1;
+  top: 24%;
+  left: -240px;
+  width: clamp(105px, 17vw, 220px);
+  overflow: visible;
+  fill: none;
+  stroke: rgba(17, 32, 25, .82);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .82;
+  pointer-events: none;
+  animation: v2-bird-crossing 34s linear infinite;
+  transition: opacity 4s ease;
+}
+
+.v2-bird-flock {
+  animation: v2-bird-flap 1.2s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+.v2-scene-status {
+  position: absolute;
+  z-index: 3;
+  right: 9%;
+  bottom: 68px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 999px;
+  color: rgba(255,255,255,.82);
+  background: rgba(9, 35, 27, .28);
+  backdrop-filter: blur(12px);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.v2-scene-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c7ec8b;
+  box-shadow: 0 0 10px #c7ec8b;
+}
+
+.scene-dawn {
+  --scene-glow: rgba(255, 174, 126, .5);
+  --scene-tint: rgba(255, 178, 135, .18);
+}
+
+.scene-day {
+  --scene-glow: rgba(255, 232, 156, .2);
+  --scene-tint: rgba(110, 177, 215, .08);
+}
+
+.scene-golden {
+  --scene-glow: rgba(255, 158, 74, .62);
+  --scene-tint: rgba(247, 143, 83, .18);
+}
+
+.scene-dusk {
+  --scene-glow: rgba(191, 116, 161, .34);
+  --scene-tint: rgba(93, 69, 126, .22);
+}
+
+.scene-night {
+  --scene-glow: rgba(94, 139, 190, .12);
+  --scene-tint: rgba(8, 22, 52, .58);
+}
+
+.scene-night .v2-hero-backdrop {
+  filter: brightness(.34) saturate(.72) hue-rotate(12deg);
+}
+
+.scene-dusk .v2-hero-backdrop {
+  filter: brightness(.72) saturate(1.12) sepia(.12);
+}
+
+.scene-dawn .v2-hero-backdrop {
+  filter: brightness(.86) saturate(1.05) sepia(.08);
+}
+
+.scene-night .v2-stars {
+  opacity: .9;
+}
+
+.scene-night .v2-cloud,
+.scene-dusk .v2-cloud {
+  opacity: .11;
+}
+
+.scene-night .v2-birds,
+.scene-dusk .v2-birds {
+  opacity: 0;
+}
+
+.scene-golden .v2-birds,
+.scene-dawn .v2-birds {
+  opacity: .92;
+}
+
+.scene-night .v2-sun,
+.scene-dawn .v2-sun,
+.scene-dusk .v2-sun {
+  box-shadow: 0 0 32px 12px rgba(255, 158, 102, .34), 0 0 110px 45px rgba(255, 137, 94, .16);
+}
+
+@keyframes v2-cloud-drift {
+  from { margin-left: 0; }
+  to { margin-left: calc(100vw + 520px); }
+}
+
+@keyframes v2-bird-crossing {
+  from { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(58vw) translateY(-18px); }
+  to { transform: translateX(calc(100vw + 300px)) translateY(5px); }
+}
+
+@keyframes v2-bird-flap {
+  from { transform: translateY(-2px) scaleY(.88); }
+  to { transform: translateY(2px) scaleY(1.08); }
+}
+
+@keyframes v2-star-twinkle {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 760px) {
+  .v2-scene-status {
+    right: 7%;
+    bottom: 78px;
+    font-size: 8px;
+  }
+
+  .v2-birds {
+    top: 17%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-cloud,
+  .v2-birds,
+  .v2-bird-flock,
+  .v2-stars {
+    animation: none !important;
+  }
+
+  .v2-sun,
+  .v2-moon,
+  .v2-sky-atmosphere,
+  .v2-hero-backdrop {
+    transition-duration: .01ms !important;
+  }
+}
