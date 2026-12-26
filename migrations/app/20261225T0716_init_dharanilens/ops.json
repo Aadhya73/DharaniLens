@@ -1,0 +1,418 @@
+[
+  {
+    "id": "table.Applicant",
+    "label": "Create table Applicant",
+    "summary": "Creates table Applicant with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Applicant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Applicant\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Applicant"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Applicant\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Applicant\"",
+        "sql": "CREATE TABLE \"Applicant\" (\n  \"address\" TEXT,\n  \"caseId\" INTEGER NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"email\" TEXT,\n  \"fullName\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"phone\" TEXT,\n  UNIQUE (\"caseId\"),\n  FOREIGN KEY (\"caseId\") REFERENCES \"Case\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Applicant\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Applicant"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Applicant\""
+        }
+      },
+      {
+        "description": "verify table \"Applicant\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Applicant')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('Applicant') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('address', 'text', 0, 0), ('caseId', 'integer', 1, 0), ('createdAt', 'text', 1, 0), ('email', 'text', 0, 0), ('fullName', 'text', 1, 0), ('id', 'integer', 0, 1), ('phone', 'text', 0, 0))) = 7"
+      }
+    ]
+  },
+  {
+    "id": "table.AuditLog",
+    "label": "Create table AuditLog",
+    "summary": "Creates table AuditLog with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AuditLog\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AuditLog"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AuditLog\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AuditLog\"",
+        "sql": "CREATE TABLE \"AuditLog\" (\n  \"action\" TEXT NOT NULL,\n  \"actor\" TEXT,\n  \"caseId\" INTEGER NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"details\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  FOREIGN KEY (\"caseId\") REFERENCES \"Case\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AuditLog\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AuditLog"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AuditLog\""
+        }
+      },
+      {
+        "description": "verify table \"AuditLog\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AuditLog')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('AuditLog') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('action', 'text', 1, 0), ('actor', 'text', 0, 0), ('caseId', 'integer', 1, 0), ('createdAt', 'text', 1, 0), ('details', 'text', 0, 0), ('id', 'integer', 0, 1))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "table.Case",
+    "label": "Create table Case",
+    "summary": "Creates table Case with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Case"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Case\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Case"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Case\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Case\"",
+        "sql": "CREATE TABLE \"Case\" (\n  \"caseNumber\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"description\" TEXT,\n  \"district\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"status\" TEXT NOT NULL DEFAULT 'PENDING',\n  \"tehsil\" TEXT NOT NULL,\n  \"title\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"village\" TEXT NOT NULL,\n  UNIQUE (\"caseNumber\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Case\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Case"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Case\""
+        }
+      },
+      {
+        "description": "verify table \"Case\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Case')) = 10 AND (SELECT COUNT(*) FROM pragma_table_info('Case') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('caseNumber', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('description', 'text', 0, 0), ('district', 'text', 1, 0), ('id', 'integer', 0, 1), ('status', 'text', 1, 0), ('tehsil', 'text', 1, 0), ('title', 'text', 1, 0), ('updatedAt', 'text', 1, 0), ('village', 'text', 1, 0))) = 10"
+      }
+    ]
+  },
+  {
+    "id": "table.Document",
+    "label": "Create table Document",
+    "summary": "Creates table Document with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Document"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Document\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Document"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Document\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Document\"",
+        "sql": "CREATE TABLE \"Document\" (\n  \"caseId\" INTEGER NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"documentType\" TEXT NOT NULL,\n  \"fileHash\" TEXT,\n  \"fileName\" TEXT NOT NULL,\n  \"filePath\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"language\" TEXT,\n  \"ocrStatus\" TEXT NOT NULL DEFAULT 'PENDING',\n  FOREIGN KEY (\"caseId\") REFERENCES \"Case\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Document\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Document"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Document\""
+        }
+      },
+      {
+        "description": "verify table \"Document\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Document')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('Document') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('caseId', 'integer', 1, 0), ('createdAt', 'text', 1, 0), ('documentType', 'text', 1, 0), ('fileHash', 'text', 0, 0), ('fileName', 'text', 1, 0), ('filePath', 'text', 1, 0), ('id', 'integer', 0, 1), ('language', 'text', 0, 0), ('ocrStatus', 'text', 1, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "table.LandParcel",
+    "label": "Create table LandParcel",
+    "summary": "Creates table LandParcel with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "LandParcel"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"LandParcel\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "LandParcel"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"LandParcel\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"LandParcel\"",
+        "sql": "CREATE TABLE \"LandParcel\" (\n  \"area\" REAL,\n  \"areaUnit\" TEXT NOT NULL DEFAULT 'HECTARE',\n  \"caseId\" INTEGER NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"gataNumber\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"khasraNumber\" TEXT NOT NULL,\n  \"khataNumber\" TEXT,\n  FOREIGN KEY (\"caseId\") REFERENCES \"Case\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"LandParcel\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "LandParcel"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"LandParcel\""
+        }
+      },
+      {
+        "description": "verify table \"LandParcel\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('LandParcel')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('LandParcel') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('area', 'real', 0, 0), ('areaUnit', 'text', 1, 0), ('caseId', 'integer', 1, 0), ('createdAt', 'text', 1, 0), ('gataNumber', 'text', 0, 0), ('id', 'integer', 0, 1), ('khasraNumber', 'text', 1, 0), ('khataNumber', 'text', 0, 0))) = 8"
+      }
+    ]
+  },
+  {
+    "id": "index.AuditLog.AuditLog_caseId_idx_f7093793",
+    "label": "Create index AuditLog_caseId_idx_f7093793 on AuditLog",
+    "summary": "Creates index AuditLog_caseId_idx_f7093793 on AuditLog",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "AuditLog_caseId_idx_f7093793",
+        "table": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AuditLog_caseId_idx_f7093793\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AuditLog_caseId_idx_f7093793"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AuditLog_caseId_idx_f7093793\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AuditLog_caseId_idx_f7093793\"",
+        "sql": "CREATE INDEX \"AuditLog_caseId_idx_f7093793\" ON \"AuditLog\" (\"caseId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AuditLog_caseId_idx_f7093793\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AuditLog_caseId_idx_f7093793"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"AuditLog_caseId_idx_f7093793\""
+        }
+      },
+      {
+        "description": "verify index \"AuditLog_caseId_idx_f7093793\" on \"AuditLog\" covers (caseId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AuditLog') WHERE name = 'AuditLog_caseId_idx_f7093793' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('AuditLog_caseId_idx_f7093793') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('AuditLog_caseId_idx_f7093793') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'caseId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.Document.Document_caseId_idx_f7093793",
+    "label": "Create index Document_caseId_idx_f7093793 on Document",
+    "summary": "Creates index Document_caseId_idx_f7093793 on Document",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Document_caseId_idx_f7093793",
+        "table": "Document"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Document_caseId_idx_f7093793\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Document_caseId_idx_f7093793"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Document_caseId_idx_f7093793\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Document_caseId_idx_f7093793\"",
+        "sql": "CREATE INDEX \"Document_caseId_idx_f7093793\" ON \"Document\" (\"caseId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Document_caseId_idx_f7093793\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Document_caseId_idx_f7093793"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Document_caseId_idx_f7093793\""
+        }
+      },
+      {
+        "description": "verify index \"Document_caseId_idx_f7093793\" on \"Document\" covers (caseId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Document') WHERE name = 'Document_caseId_idx_f7093793' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Document_caseId_idx_f7093793') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Document_caseId_idx_f7093793') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'caseId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.LandParcel.LandParcel_caseId_idx_f7093793",
+    "label": "Create index LandParcel_caseId_idx_f7093793 on LandParcel",
+    "summary": "Creates index LandParcel_caseId_idx_f7093793 on LandParcel",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "LandParcel_caseId_idx_f7093793",
+        "table": "LandParcel"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LandParcel_caseId_idx_f7093793\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "LandParcel_caseId_idx_f7093793"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LandParcel_caseId_idx_f7093793\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LandParcel_caseId_idx_f7093793\"",
+        "sql": "CREATE INDEX \"LandParcel_caseId_idx_f7093793\" ON \"LandParcel\" (\"caseId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LandParcel_caseId_idx_f7093793\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "LandParcel_caseId_idx_f7093793"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"LandParcel_caseId_idx_f7093793\""
+        }
+      },
+      {
+        "description": "verify index \"LandParcel_caseId_idx_f7093793\" on \"LandParcel\" covers (caseId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('LandParcel') WHERE name = 'LandParcel_caseId_idx_f7093793' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('LandParcel_caseId_idx_f7093793') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('LandParcel_caseId_idx_f7093793') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'caseId', 0))) = 1"
+      }
+    ]
+  }
+]

@@ -1,0 +1,79 @@
+
+// use prisma-8
+
+capabilities {
+  +sqlite3_39
+  +sqliteDriver
+}
+
+model Case {
+  id          Int      @id @default(autoincrement())
+  caseNumber  String   @unique
+  title       String
+  description String?
+  status      String   @default("PENDING")
+  district    String
+  tehsil      String
+  village     String
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  applicant   Applicant?
+  landParcels LandParcel[]
+  documents   Document[]
+  auditLogs   AuditLog[]
+}
+
+model Applicant {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  phone     String?
+  email     String?
+  address   String?
+
+  caseId    Int      @unique
+  case      Case     @relation(fields: [caseId], references: [id])
+
+  createdAt DateTime @default(now()) @onCreate(now())
+}
+
+model LandParcel {
+  id           Int      @id @default(autoincrement())
+  khasraNumber String
+  khataNumber  String?
+  gataNumber   String?
+  area         Float?
+  areaUnit     String   @default("HECTARE")
+
+  caseId       Int
+  case         Case     @relation(fields: [caseId], references: [id])
+
+  createdAt    DateTime @default(now()) @onCreate(now())
+}
+
+model Document {
+  id           Int      @id @default(autoincrement())
+  fileName     String
+  filePath     String
+  documentType String
+  language     String?
+  fileHash     String?
+  ocrStatus    String   @default("PENDING")
+
+  caseId       Int
+  case         Case     @relation(fields: [caseId], references: [id])
+
+  createdAt    DateTime @default(now()) @onCreate(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  details   String?
+  actor     String?
+
+  caseId    Int
+  case      Case     @relation(fields: [caseId], references: [id])
+
+  createdAt DateTime @default(now()) @onCreate(now())
+}

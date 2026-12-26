@@ -17,3 +17,18 @@ data/raw/*
 
 data/processed/*
 !data/processed/.gitkeep
+# Next.js
+.next/
+out/
+
+# TypeScript
+*.tsbuildinfo
+
+# Local SQLite database
+dev.db
+dev.db-journal
+dev.db-wal
+dev.db-shm
+
+# Uploaded documents (never commit real land records)
+storage/
