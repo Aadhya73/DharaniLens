@@ -1,6 +1,7 @@
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { io } from "next/cache";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -79,8 +80,12 @@ function getDocumentLabel(type: string) {
   return labels[type.toUpperCase()] || type;
 }
 
-export default async function DashboardPage() {
-  // Fetch live data from SQLite.
+// Database-backed dashboard content.
+async function DashboardContent() {
+  // Prevent database ORM's internal crypto.randomUUID()
+  // from executing during static prerendering.
+  await io();
+
   const [cases, documents, auditLogs] = await Promise.all([
     db.orm.Case.all(),
     db.orm.Document.all(),
@@ -113,7 +118,6 @@ export default async function DashboardPage() {
       ].includes((item.status || "").toUpperCase())
   ).length;
 
-  // Sort and select the latest records.
   const recentCases = [...cases]
     .sort(
       (a, b) =>
@@ -460,10 +464,7 @@ export default async function DashboardPage() {
             ) : (
               <div className="dl-activity-list">
                 {recentActivity.map((activity) => (
-                  <div
-                    className="dl-activity-item"
-                    key={activity.id}
-                  >
+                  <div className="dl-activity-item" key={activity.id}>
                     <span className="dl-activity-dot" />
 
                     <div>
@@ -473,9 +474,7 @@ export default async function DashboardPage() {
                         {activity.details || "Workflow event recorded."}
                       </p>
 
-                      <small>
-                        {formatDate(activity.createdAt)}
-                      </small>
+                      <small>{formatDate(activity.createdAt)}</small>
                     </div>
                   </div>
                 ))}
@@ -490,6 +489,31 @@ export default async function DashboardPage() {
         </footer>
       </div>
     </AppShell>
+  );
+}
+
+// Loading fallback for the request-time dashboard.
+export default function DashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <AppShell>
+          <div className="dl-dashboard">
+            <section className="dl-dashboard-heading">
+              <div>
+                <div className="dl-eyebrow">
+                  LAND RECORD INTELLIGENCE
+                </div>
+                <h1>Workspace overview</h1>
+                <p>Loading your latest dashboard information...</p>
+              </div>
+            </section>
+          </div>
+        </AppShell>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
   );
 }
 
@@ -510,9 +534,7 @@ function StatCard({
     <div className="dl-stat-card">
       <div className="dl-stat-top">
         <span>{label}</span>
-        <span className={`dl-stat-icon ${color}`}>
-          {icon}
-        </span>
+        <span className={`dl-stat-icon ${color}`}>{icon}</span>
       </div>
 
       <strong className="dl-stat-value">{value}</strong>
